@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Draft</title>
+<style>
+:root{--bg:#F4F5F7;--surface:#FFFFFF;--ink:#14161F;--mute:#5B6070;--line:#DFE2E8;--aib:#EDEFF3;--p:#E0532A;--a:#2B74DB;--f:#11966A;--r:#8A3CC2;--good:#11966A;--bad:#D23F3F;--warn:#C98A0B;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+.app{height:100%;display:flex;flex-direction:column;max-width:1024px;margin:0 auto;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface);flex:none}
+.bar h1{font-size:16px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+.bar .step{margin-left:auto;font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);white-space:nowrap}
+.logo{width:26px;height:26px;border-radius:7px;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:4px;background:var(--ink);flex:none}
+.logo i{border-radius:2px}
+.logo i:nth-child(1){background:var(--p)}.logo i:nth-child(2){background:var(--a)}.logo i:nth-child(3){background:var(--f)}.logo i:nth-child(4){background:var(--r)}
+.btn{font-weight:600;font-size:14px;line-height:1.3;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px;text-align:left;transition:border-color .15s,transform .1s}
+.btn:hover{border-color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.tap:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink);text-align:center}
+.btn.ghost{background:transparent;border-style:dashed;color:var(--mute)}
+.btn[disabled]{opacity:.45;cursor:default}
+.chat{overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;animation:pop .25s ease-out}
+.msg.ai{background:var(--aib);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--ink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.sys{align-self:center;background:transparent;color:var(--mute);font-size:13px;text-align:center;padding:4px 10px;border:1px dashed var(--line);border-radius:999px}
+.msg p{margin:0 0 6px}.msg p:last-child{margin-bottom:0}
+.msg ul,.msg ol{margin:4px 0 6px;padding-left:20px}.msg li{margin:2px 0}
+.who{display:block;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);margin-bottom:2px}
+.msg.me .who{color:#AEB3C2}
+.msg.typing{display:inline-flex;gap:4px;padding:13px 14px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+.coach{border-left:4px solid var(--ink);background:var(--surface);padding:9px 12px;border-radius:0 10px 10px 0;font-size:14px;animation:pop .25s ease-out}
+.coach b{font-weight:700}
+.seg{border-radius:4px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.seg.P{background:color-mix(in srgb,var(--p) 18%,transparent);box-shadow:inset 0 -2px var(--p)}
+.seg.A{background:color-mix(in srgb,var(--a) 18%,transparent);box-shadow:inset 0 -2px var(--a)}
+.seg.F{background:color-mix(in srgb,var(--f) 18%,transparent);box-shadow:inset 0 -2px var(--f)}
+.seg.R{background:color-mix(in srgb,var(--r) 18%,transparent);box-shadow:inset 0 -2px var(--r)}
+.msg.me .seg{color:#fff;background:color-mix(in srgb,currentColor 0%,transparent)}
+.msg.me .seg.P{box-shadow:inset 0 -3px var(--p)}.msg.me .seg.A{box-shadow:inset 0 -3px #6FA8F5}.msg.me .seg.F{box-shadow:inset 0 -3px #3FD39F}.msg.me .seg.R{box-shadow:inset 0 -3px #C38BEB}
+.ess{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;white-space:nowrap}
+.ess::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px max(6%,18px);background:var(--bg);overflow-y:auto;animation:pop .3s ease-out}
+.screen h2{font-size:clamp(22px,4vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.screen p{margin:0;max-width:60ch;color:var(--ink)}
+.screen .lede{color:var(--mute)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;min-height:0;position:relative}
+.goal{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+.goal .tick{flex:none}
+.tick{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--mute);border:1.5px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;white-space:nowrap;transition:all .3s}
+.tick b{width:16px;height:16px;border-radius:50%;border:1.5px solid #B9BECA;display:grid;place-items:center;font-size:11px;color:#fff;flex:none}
+.tick.on{color:var(--ink);border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,#fff)}
+.tick.on b{background:var(--good);border-color:var(--good)}
+.chatwrap{min-height:0;display:flex;flex-direction:column}
+.chat{flex:1}
+.moves{padding:10px 12px 12px;border-top:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:7px;max-height:52%;overflow-y:auto}
+.moves .lbl{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+.moves .btn{font-weight:500;flex:none}
+.moves .restart{align-self:flex-start;font-weight:600}
+.side{display:none}
+.poster{background:#FFE14D;color:#14161F;border-radius:6px;padding:14px;text-align:center;font-weight:800;line-height:1.15;box-shadow:3px 3px 0 #14161F;margin:4px 0}
+.poster big{display:block;font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
+.poster small{display:block;font-weight:600;font-size:13px;margin-top:6px}
+.poster.plain{background:#fff;border:1px solid var(--line);box-shadow:none;font-weight:600}
+.recap{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.recap li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.recap .y{color:var(--good);font-weight:800}.recap .n{color:#A3A8B6;font-weight:800}
+.stats{display:flex;gap:18px;flex-wrap:wrap}
+.stats div{font-size:13px;color:var(--mute)}
+.stats strong{display:block;font-size:26px;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+.brief{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;max-width:560px}
+.brief .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.brief .row:last-child{border:0;padding:0}
+.brief .row span:first-child{color:var(--mute)}
+.brief .row span:last-child{font-weight:700;text-align:right}
+@media (min-width:760px){
+ .main{grid-template-columns:minmax(0,1fr) 250px;grid-template-rows:minmax(0,1fr) auto}
+ .goal{display:none}
+ .chatwrap{grid-row:1/3;grid-column:1;border-right:1px solid var(--line)}
+ .moves{max-height:45%}
+ .side{display:flex;flex-direction:column;gap:10px;grid-column:2;grid-row:1/3;padding:16px;background:var(--surface);overflow-y:auto}
+ .side h3{margin:0;font-size:14px}
+ .side .tick{white-space:normal;border-radius:10px;padding:8px 10px 8px 8px}
+ .side p{margin:0;font-size:13px;color:var(--mute)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>Second Draft</h1><span class="step" id="sent">0 messages sent</span></header>
+  <main class="main" id="main">
+    <div class="goal" id="goal" aria-label="Plan checklist"></div>
+    <div class="chatwrap">
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="moves" id="moves"></div>
+    </div>
+    <aside class="side"><h3>A plan the club can use</h3><div id="goal2" style="display:grid;gap:8px"></div><p>Every reply builds on what the AI already knows. Starting over wipes it.</p></aside>
+  </main>
+</div>
+<script>
+{
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+function makeChat(el){
+  let token=0;
+  const down=()=>{el.scrollTop=el.scrollHeight};
+  function add(role,html,opts){
+    opts=opts||{};const my=token;
+    return new Promise(res=>{
+      const put=()=>{if(my!==token)return res(null);const d=document.createElement('div');d.className='msg '+role;d.innerHTML=(opts.who?'<span class="who">'+opts.who+'</span>':'')+html;el.appendChild(d);down();res(d)};
+      if(role==='ai'&&!RM){const t=document.createElement('div');t.className='msg ai typing';t.setAttribute('aria-label','AI is typing');t.innerHTML='<i></i><i></i><i></i>';el.appendChild(t);down();
+        setTimeout(()=>{t.remove();put()},opts.delay!=null?opts.delay:Math.min(1500,550+html.length*1.5))}
+      else put();
+    });
+  }
+  function note(html,cls){const d=document.createElement('div');d.className=cls||'coach';d.innerHTML=html;el.appendChild(d);down();return d}
+  function clear(){token++;el.innerHTML=''}
+  return{add,note,clear,down};
+}
+function segs(parts){return parts.map(p=>p[0]?'<span class="seg '+p[0]+'">'+p[1]+'</span>':p[1]).join(' ')}
+const ESS={P:{name:'Purpose',c:'var(--p)'},A:{name:'Audience',c:'var(--a)'},F:{name:'Format',c:'var(--f)'},R:{name:'Requirements',c:'var(--r)'}};
+
+/* ---------- CONFIG ---------- */
+const GOALS=[
+  {id:'g1',t:'Knows your goal and limits',s:'Goal set'},
+  {id:'g2',t:'One idea, step by step',s:'One idea'},
+  {id:'g3',t:'Checked and fixed',s:'Checked'},
+  {id:'g4',t:'Ready to share',s:'Shareable'}
+];
+const MOVES={
+  ask:{t:'Let AI ask you',d:'You asked the AI to question you before it started.'},
+  steer:{t:'Reply, do not restart',d:'You added what the AI could not guess instead of starting again.'},
+  step:{t:'One step at a time',d:'You picked one idea and asked for a plan for just that.'},
+  check:{t:'Check before you trust',d:'You spotted the problems in the plan and asked for a fix.'},
+  example:{t:'Show, do not describe',d:'You pasted a real example instead of describing what you wanted.'}
+};
+const FIRST='give me fundraiser ideas';
+const STEPS={
+  s0:{
+    ai:'<p>Sure! Here are some popular fundraiser ideas:</p><ol><li>Gala dinner with a silent auction</li><li>Sponsored skydive</li><li>Car wash</li><li>Online crowdfunding campaign</li><li>Charity golf day</li><li>Bake sale</li></ol><p>Let me know if you would like more ideas!</p>',
+    opts:[
+      {t:'Better ones.',weak:true,ai:'<p>Of course! Here are some more fundraiser ideas:</p><ol><li>Fun run</li><li>Talent show</li><li>Quiz night</li><li>Movie night</li><li>Sponsored silence</li><li>Garage sale</li></ol><p>Would you like more?</p>',coach:'One word gave the AI nothing new to work with, so it guessed again. It still does not know who you are, how much you need or what you are allowed to do.'},
+      {t:'Before you suggest anything, ask me three questions about what I need.',go:'q',move:'ask'},
+      {t:'We are the Debate Club. We need R3 000 in six weeks for transport to a tournament. We only have R200 to start with, and it has to happen at school.',go:'s1',move:'steer'}
+    ]
+  },
+  q:{
+    ai:'<p>Good idea. Three quick questions:</p><ol><li>How much do you need to raise, and what is it for?</li><li>How much time do you have?</li><li>What do you have to work with, and are there any rules (budget, place, school permission)?</li></ol>',
+    opts:[
+      {t:'1. R3 000, for the Debate Club’s transport to a tournament. 2. Six weeks. 3. We have R200, 14 members, and it has to happen at school.',go:'s1',move:'steer'},
+      {t:'Just give me ideas.',weak:true,ai:'<p>No problem! Here are some ideas:</p><ol><li>Gala dinner</li><li>Sponsored skydive</li><li>Car wash</li><li>Golf day</li></ol>',coach:'The AI asked exactly the right questions, and you skipped them. Those answers are what turn a random list into ideas that fit your club.'}
+    ]
+  },
+  s1:{
+    goal:'g1',
+    ai:'<p>Got it: R3 000 in six weeks, R200 to start, at school. Here are four ideas that fit:</p><ol><li><b>Pancake Fridays.</b> Sell pancakes at break for R10. Sell 80 a week and you make about R600 a week after ingredients.</li><li><b>Debate the Teachers.</b> A lunchtime show where your best debaters take on three teachers. Sell tickets, and let the audience vote for the winner.</li><li><b>Civvies day.</b> Scholars pay R10 to wear their own clothes. If 300 take part, that is R3 000 in a day. You need the principal’s permission.</li><li><b>Raffle.</b> Ask local businesses to donate prizes and sell tickets at R10.</li></ol>',
+    opts:[
+      {t:'Make a full plan for all four.',weak:true,ai:'<p>Here is a plan for all four!</p><p><b>Pancakes:</b> buy ingredients, sell at break. <b>Debate show:</b> book a venue, sell tickets. <b>Civvies day:</b> ask permission, collect money. <b>Raffle:</b> get prizes, sell tickets.</p><p>Good luck with your fundraising!</p>',coach:'Four plans in one message means each one gets a single line. Big asks get thin answers. Pick one idea and go step by step.'},
+      {t:'These are good. Thanks!',weak:true,ai:'<p>You are welcome! Good luck with your fundraising.</p>',coach:'A list of ideas is not a plan. Nobody in your club knows what to do on Monday yet. Keep steering.'},
+      {t:'Number 2 sounds like our club. Make a week-by-week plan for just that one.',go:'s2',move:'step'}
+    ]
+  },
+  s2:{
+    goal:'g2',
+    ai:'<p><b>Debate the Teachers: six-week plan</b></p><ul><li><b>Week 1:</b> Ask the principal for a date and the school hall. Invite three teachers.</li><li><b>Week 2:</b> Hire a sound system and stage lights (about R1 500).</li><li><b>Week 3:</b> Choose your three best debaters and the motion.</li><li><b>Weeks 4 and 5:</b> Sell tickets at R50 each. Sell 60 tickets to reach R3 000.</li><li><b>Week 6:</b> Run the show at lunchtime.</li></ul>',
+    opts:[
+      {t:'Perfect, thanks!',weak:true,ai:'<p>Glad I could help! Your event sounds amazing.</p>',coach:'Did you check it? <b>Week 2 spends R1 500. Your club has R200.</b> And R50 is a lot for most scholars to pay at break. The AI sounded sure, but it got your budget wrong.'},
+      {t:'Make it better.',weak:true,ai:'<p>Let us make it more exciting!</p><ul><li>Add a smoke machine for the debaters’ entrance (about R800).</li><li>Hire a professional MC (about R1 000).</li><li>Raise tickets to R80 for a VIP front row.</li></ul>',coach:'"Make it better" is back. Better how? The AI guessed, and it guessed "more expensive". Look at the plan again: what is actually wrong with it?'},
+      {t:'Two problems: we only have R200, so we cannot hire a sound system, and R50 is too much for most scholars. Fix both.',go:'s3',move:'check'}
+    ]
+  },
+  s3:{
+    goal:'g3',
+    ai:'<p>Good catch. Here is the fixed plan:</p><ul><li><b>Week 1:</b> Book the hall and ask the caretaker to borrow the school’s sound system. Invite three teachers.</li><li><b>Week 2:</b> Spend R80 on printing posters and R120 on prizes for the audience vote.</li><li><b>Week 3:</b> Choose your debaters and the motion.</li><li><b>Weeks 4 and 5:</b> Sell tickets at R20 each. You need to sell 150 to reach R3 000, so each of your 14 members sells about 11.</li><li><b>Week 6:</b> Run the show at lunchtime.</li></ul>',
+    opts:[
+      {t:'Write a poster for it, like this one the Chess Club used last year that sold out: "CAN YOU BEAT MR NAIDOO? Chess Club Showdown. Friday, first break. R10."',end:'good',move:'example'},
+      {t:'Write a poster for it.',end:'plain'}
+    ]
+  }
+};
+const POSTERS={
+  good:'<p>Here is one in the same style:</p><div class="poster"><big>CAN THE TEACHERS WIN AN ARGUMENT?</big>Debate the Teachers<small>Friday, first break, school hall. R20.<br>You vote for the winner.</small></div>',
+  plain:'<p>Here is a poster:</p><div class="poster plain">Debate Club Fundraiser<br><small>Come and support the Debate Club! Join us for an exciting debate event. Tickets available. All welcome!</small></div>'
+};
+/* ---------- ENGINE ---------- */
+const $=id=>document.getElementById(id);
+const chat=makeChat($('chat'));
+let st,used,sent,restarts,goals,busy;
+const tickHTML=s=>GOALS.map(g=>`<span class="tick${goals[g.id]?' on':''}"><b>${goals[g.id]?'✓':''}</b>${s?g.s:g.t}</span>`).join('');
+function drawGoals(){$('goal').innerHTML=tickHTML(1);$('goal2').innerHTML=tickHTML()}
+function setSent(){$('sent').textContent=sent+(sent===1?' message':' messages')+' sent'}
+function showMoves(opts){
+  const m=$('moves');
+  m.innerHTML='<span class="lbl">WHAT DO YOU SEND NEXT?</span>'+opts.map((o,i)=>`<button class="btn" data-i="${i}">${o.t}</button>`).join('')+'<button class="btn ghost restart" data-restart="1">Start over in a new chat</button>';
+  m.scrollTop=0;
+}
+async function arrive(id){
+  st=id;const S=STEPS[id];
+  await chat.add('ai',S.ai,{who:'AI'});
+  if(S.goal){goals[S.goal]=true;drawGoals()}
+  S.left=S.opts.slice();
+  showMoves(S.left);busy=false;
+}
+async function choose(i){
+  if(busy)return;busy=true;
+  const S=STEPS[st],o=S.left[i];
+  $('moves').innerHTML='';
+  sent++;setSent();
+  await chat.add('me',o.t,{who:'YOU'});
+  if(o.move)used[o.move]=true;
+  if(o.weak){
+    await chat.add('ai',o.ai,{who:'AI'});
+    chat.note(o.coach);
+    S.left=S.left.filter(x=>x!==o);
+    showMoves(S.left);busy=false;return;
+  }
+  if(o.go){await arrive(o.go);return}
+  if(o.end){await chat.add('ai',POSTERS[o.end],{who:'AI'});goals.g4=true;drawGoals();
+    if(o.end==='plain')chat.note('It works, but it could be any club’s poster. Pasting an example, like the Chess Club’s, tells the AI the style, the tone and the length in one go.');
+    await wait(900);finish();}
+}
+async function restart(){
+  if(busy)return;busy=true;restarts++;
+  $('moves').innerHTML='';chat.clear();
+  goals={};drawGoals();
+  chat.note('New chat. The AI has forgotten everything you told it.','msg sys');
+  sent++;setSent();
+  await chat.add('me',FIRST,{who:'YOU'});
+  await arrive('s0');
+}
+function finish(){
+  const all=Object.keys(MOVES);
+  const sc=document.createElement('div');sc.className='screen';
+  const good=all.filter(k=>used[k]).length;
+  sc.innerHTML=`<h2>The club has a plan.</h2>
+  <div class="stats"><div><strong>${sent}</strong>messages sent</div><div><strong>${restarts}</strong>${restarts===1?'restart':'restarts'}</div><div><strong>${good} of 5</strong>pro moves used</div></div>
+  <ul class="recap">${all.map(k=>`<li><span class="${used[k]?'y':'n'}">${used[k]?'✓':'○'}</span><span><b>${MOVES[k].t}.</b> ${used[k]?MOVES[k].d:'Not used this time.'}</span></li>`).join('')}</ul>
+  <p class="lede">${restarts?'Each restart threw away everything the AI had learnt about your club. Pros steer the chat they already have.':'You never started over. Every message built on the one before, which is exactly how pros work.'}</p>
+  <div><button class="btn primary" id="again">Play again</button></div>`;
+  $('main').appendChild(sc);
+}
+function start(){
+  const old=document.querySelector('.screen');if(old)old.remove();
+  used={};sent=0;restarts=0;goals={};busy=true;
+  drawGoals();setSent();chat.clear();
+  (async()=>{sent++;setSent();await chat.add('me',FIRST,{who:'YOU'});await arrive('s0')})();
+}
+function intro(){
+  const sc=document.createElement('div');sc.className='screen';
+  sc.innerHTML=`<h2>You are the Debate Club’s treasurer.</h2>
+  <div class="brief"><div class="row"><span>You need</span><span>R3 000 for tournament transport</span></div><div class="row"><span>Time</span><span>Six weeks</span></div><div class="row"><span>Money to start</span><span>R200</span></div><div class="row"><span>Rule</span><span>It has to happen at school</span></div></div>
+  <p>You typed a quick prompt into an AI tool. The answer is not quite right. At each turn, choose what to send next.</p>
+  <p class="lede">Your goal: a plan your club would actually use.</p>
+  <div><button class="btn primary" id="go">Open the chat</button></div>`;
+  $('main').appendChild(sc);
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#go')||e.target.closest('#again')){start();return}
+  if(e.target.closest('[data-restart]')){restart();return}
+  const b=e.target.closest('#moves [data-i]');if(b)choose(+b.dataset.i);
+});
+used={};sent=0;restarts=0;goals={};drawGoals();setSent();intro();
+}
+</script>
+</body>
+</html>
